@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="mb-4">
+        <a href="{{ url_for('courses.show', course_id=course.id) }}" class="btn btn-secondary">&larr; Вернуться к курсу</a>
+    </div>
+
+    <h2 class="mb-4">Отзывы к курсу: {{ course.name }}</h2>
+
+    <div class="card mb-4 bg-light">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('courses.reviews', course_id=course.id) }}" class="row g-3 align-items-center">
+                <div class="col-auto">
+                    <label for="sort" class="col-form-label">Сортировка:</label>
+                </div>
+                <div class="col-auto">
+                    <select class="form-select" id="sort" name="sort">
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>По новизне</option>
+                        <option value="positive" {% if sort_by == 'positive' %}selected{% endif %}>Сначала положительные</option>
+                        <option value="negative" {% if sort_by == 'negative' %}selected{% endif %}>Сначала отрицательные</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Применить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="reviews-list mb-5">
+        {% if pagination.items %}
+            {% for review in pagination.items %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ review.user.full_name }} <span class="badge bg-secondary">{{ review.rating }} / 5</span></h5>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ review.created_at.strftime('%d.%m.%Y %H:%M') }}</h6>
+                        <p class="card-text">{{ review.text }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Пагинация -->
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('courses.reviews', course_id=course.id, page=pagination.prev_num, sort=sort_by) }}">Предыдущая</a>
+                    </li>
+                    
+                    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if page_num %}
+                            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('courses.reviews', course_id=course.id, page=page_num, sort=sort_by) }}">{{ page_num }}</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('courses.reviews', course_id=course.id, page=pagination.next_num, sort=sort_by) }}">Следующая</a>
+                    </li>
+                </ul>
+            </nav>
+        {% else %}
+            <div class="alert alert-info">Отзывов пока нет.</div>
+        {% endif %}
+    </div>
+
+    <h3 class="mb-3">Оставить отзыв</h3>
+    {% include 'courses/_review_form.html' %}
+</div>
+{% endblock %}

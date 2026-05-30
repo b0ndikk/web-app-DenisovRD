@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2>Журнал посещений</h2>
+        <div class="mb-3">
+            <a href="{{ url_for('stats.pages') }}" class="btn btn-outline-primary">Отчёт по страницам</a>
+            <a href="{{ url_for('stats.users') }}" class="btn btn-outline-secondary">Отчёт по пользователям</a>
+        </div>
+    </div>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>№</th>
+            <th>Пользователь</th>
+            <th>Страница</th>
+            <th>Дата</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs.items %}
+        <tr>
+            <td>{{ loop.index + (logs.page - 1) * logs.per_page }}</td>
+            <td>
+                {% if log.user %}
+                    {{ log.user.last_name or '' }} {{ log.user.first_name }} {{ log.user.middle_name or '' }}
+                {% else %}
+                    Неаутентифицированный пользователь
+                {% endif %}
+            </td>
+            <td>{{ log.path }}</td>
+            <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<nav aria-label="Page navigation">
+  <ul class="pagination">
+    <li class="page-item {% if not logs.has_prev %}disabled{% endif %}">
+      <a class="page-link" href="{{ url_for('stats.index', page=logs.prev_num) }}">Предыдущая</a>
+    </li>
+    <li class="page-item {% if not logs.has_next %}disabled{% endif %}">
+      <a class="page-link" href="{{ url_for('stats.index', page=logs.next_num) }}">Следующая</a>
+    </li>
+  </ul>
+</nav>
+
+{% endblock %}

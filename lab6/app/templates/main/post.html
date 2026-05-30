@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <!-- Заголовок поста -->
+        <h1 class="mt-4 mb-2">{{ post.title }}</h1>
+
+        <!-- Мета-информация -->
+        <p class="text-muted mb-3">
+            <strong>{{ post.author }}</strong> &mdash;
+            {{ post.date.strftime('%d.%m.%Y') }}
+        </p>
+
+        <!-- Изображение -->
+        <img class="img-fluid rounded mb-4"
+             src="{{ url_for('static', filename='images/' + post.image_id) }}"
+             alt="{{ post.title }}">
+
+        <!-- Текст поста -->
+        <div class="post-text mb-5">
+            <p>{{ post.text }}</p>
+        </div>
+
+        <hr>
+
+        <!-- Комментарии -->
+        <h2 class="mb-4">Комментарии</h2>
+
+        {% for comment in post.comments %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">{{ comment.author }}</h6>
+                <p class="card-text">{{ comment.text }}</p>
+
+                {% if comment.replies %}
+                    {% for reply in comment.replies %}
+                    <div class="card ms-4 mt-2">
+                        <div class="card-body py-2">
+                            <h6 class="card-subtitle mb-1 text-muted">{{ reply.author }}</h6>
+                            <p class="card-text mb-0">{{ reply.text }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Форма добавления комментария -->
+        <div class="card mt-4 mb-5">
+            <div class="card-body">
+                <h5 class="card-title">Оставьте комментарий</h5>
+                <form>
+                    <div class="mb-3">
+                        <textarea class="form-control" id="commentText" rows="4"
+                                  placeholder="Введите текст комментария..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Отправить</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

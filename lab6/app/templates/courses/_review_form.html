@@ -1,0 +1,52 @@
+{% if current_user.is_authenticated %}
+    {% if user_review %}
+        <div class="card mt-4 mb-4">
+            <div class="card-header bg-light">
+                <strong>Ваш отзыв</strong>
+                <span class="float-end text-muted">{{ user_review.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>Оценка:</strong> 
+                    {% if user_review.rating == 5 %}Отлично (5)
+                    {% elif user_review.rating == 4 %}Хорошо (4)
+                    {% elif user_review.rating == 3 %}Удовлетворительно (3)
+                    {% elif user_review.rating == 2 %}Неудовлетворительно (2)
+                    {% elif user_review.rating == 1 %}Плохо (1)
+                    {% else %}Ужасно (0){% endif %}
+                </div>
+                <p class="card-text">{{ user_review.text }}</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="card mt-4 mb-4">
+            <div class="card-header bg-light">
+                <strong>Оставить отзыв</strong>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('courses.create_review', course_id=course.id) }}" method="POST">
+                    <div class="mb-3">
+                        <label for="rating" class="form-label">Оценка</label>
+                        <select class="form-select" id="rating" name="rating" required>
+                            <option value="5" selected>Отлично</option>
+                            <option value="4">Хорошо</option>
+                            <option value="3">Удовлетворительно</option>
+                            <option value="2">Неудовлетворительно</option>
+                            <option value="1">Плохо</option>
+                            <option value="0">Ужасно</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="text" class="form-label">Текст отзыва</label>
+                        <textarea class="form-control" id="text" name="text" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Оставить отзыв</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="alert alert-info mt-4 mb-4">
+        Чтобы оставить отзыв, пожалуйста, <a href="{{ url_for('auth.login', next=request.path) }}">авторизуйтесь</a>.
+    </div>
+{% endif %}

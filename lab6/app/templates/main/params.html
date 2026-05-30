@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Параметры URL</h2>
+{% if request.args %}
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Параметр</th>
+            <th>Значение</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for key, value in request.args.items() %}
+        <tr>
+            <td>{{ key }}</td>
+            <td>{{ value }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Нет переданных параметров URL. Добавьте их в адресную строку (например, <code>?name=Ivan&age=20</code>).</p>
+{% endif %}
+{% endblock %}

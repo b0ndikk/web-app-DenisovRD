@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from "macros.html" import render_user_form with context %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2>{% if is_edit %}Редактирование пользователя{% else %}Создание пользователя{% endif %}</h2>
+        <div class="card mt-3">
+            <div class="card-body">
+                {{ render_user_form(user, roles, errors, is_edit) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
